@@ -108,6 +108,7 @@ gate rather than copying it into a second place where it can rot.
 | Research section, two Apart sprint case studies, Recognition tile retired | DSI-222 | M6 | [research-sprints.md](wiki/research-sprints.md), [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
 | Research case study: Phantom Witnesses (AI x Epistemics Sprint) | DSI-223 | M6 | [research-sprints.md](wiki/research-sprints.md), [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
 | Aha! AI Builder Day certificate (honorable mention) and the Competitions rule | DSI-224 | M6 | [education-and-credentials.md](wiki/education-and-credentials.md), [content-guardrails.md](wiki/content-guardrails.md#competitions) |
+| Quiet Suppression: sprint result line decided (closed in Linear 2026-11-21; outcome not recorded on the issue) | DSI-225 | M6 | [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
 
 **M1 closed 2026-09-11.** Astro/Tailwind scaffold, tokens, Workers deploy with push-to-deploy on
 `main`, apex domain with `www` redirect and HSTS, and `contact@` email routing are all live.
@@ -351,7 +352,6 @@ change. What happened and why is in the wiki log's 2026-09-26 entries.
 | DSI-110 | Contact form | M6 | **Blocked** — owner decides the form is worth a backend, a database and a CSP widening |
 | DSI-113 | Fourth case study: Wipro | M6 | **Blocked** — owner decides whether enough survives genericization to carry a page |
 | DSI-114 | Writing or notes section | M6 | **Blocked** — launch set of four pieces (owner decision, 2026-10-01), each drafted by Claude and rewritten by the owner; the section waits on those rewrites |
-| DSI-225 | Quiet Suppression: sprint result line | M6 | **Blocked** — owner decides; the rule is in [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
 | DSI-210 | Draft: Linear workflow | M6 | **Blocked** — owner rewrite; drafted first, least guardrail risk. Sources: this file, `.claude/skills/linear-sync` |
 | DSI-211 | Draft: Building and shipping the site | M6 | **Blocked** — owner rewrite. Sources: [site-architecture.md](wiki/site-architecture.md), [deployment-domain.md](wiki/deployment-domain.md), [security-headers.md](wiki/security-headers.md) |
 | DSI-212 | Draft: Designing the site | M6 | **Blocked** — owner rewrite. Sources: [design-system.md](wiki/design-system.md), [design-references.md](wiki/design-references.md) |
