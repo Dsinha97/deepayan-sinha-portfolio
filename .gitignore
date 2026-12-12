@@ -46,3 +46,14 @@ images/copy.svg
 
 # Local agent runs, decisions and gotchas: never committed (repo is public)
 plans-private/
+
+# project-brain
+private/
+plans-private/
+Referernces/
+References/
+.worktrees/
+.council/
+.pb/
+.pii-store/
+__pycache__/
