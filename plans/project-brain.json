@@ -1,0 +1,15 @@
+{
+  "wiki_dir": "docs/wiki",
+  "sources_dir": "docs/sources",
+  "log": "docs/wiki/log.md",
+  "decisions_dir": "plans-private/Decisions",
+  "gotchas_dir": "",
+  "private_dirs": [
+    "private",
+    "plans-private",
+    "Referernces",
+    "References"
+  ],
+  "public_repo": true,
+  "agent_model": "equal"
+}
