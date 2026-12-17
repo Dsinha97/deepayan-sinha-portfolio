@@ -262,7 +262,7 @@
    "path": "GEMINI.md",
    "type": "file",
    "kind": "file",
-   "git": "untracked",
+   "git": "tracked",
    "files": {
     "text": 1,
     "docs": 0,
@@ -389,13 +389,13 @@
    "kind": "other",
    "git": "ignored",
    "files": {
-    "text": 55,
+    "text": 57,
     "docs": 0,
     "media": 0,
     "other": 0
    },
    "formats": [
-    ".json 42",
+    ".json 44",
     ".md 13"
    ],
    "status": "unknown",
@@ -491,16 +491,17 @@
    "path": "plans",
    "type": "folder",
    "kind": "plan",
-   "git": "untracked",
+   "git": "tracked",
    "files": {
-    "text": 16,
+    "text": 21,
     "docs": 0,
     "media": 0,
-    "other": 0
+    "other": 2
    },
    "formats": [
-    ".md 11",
-    ".json 3",
+    ".md 14",
+    ".json 5",
+    "(none) 2",
     ".txt 2"
    ],
    "status": "unknown",
@@ -513,7 +514,7 @@
    "path": "plans/agents",
    "type": "folder",
    "kind": "plan",
-   "git": "untracked",
+   "git": "tracked",
    "files": {
     "text": 12,
     "docs": 0,
@@ -531,10 +532,32 @@
    "aliases": []
   },
   {
-   "path": "plans/map",
+   "path": "plans/board",
    "type": "folder",
    "kind": "plan",
    "git": "untracked",
+   "files": {
+    "text": 5,
+    "docs": 0,
+    "media": 0,
+    "other": 2
+   },
+   "formats": [
+    ".md 3",
+    "(none) 2",
+    ".json 2"
+   ],
+   "status": "unknown",
+   "reader": "Read",
+   "ingested": "-",
+   "description": "",
+   "aliases": []
+  },
+  {
+   "path": "plans/map",
+   "type": "folder",
+   "kind": "plan",
+   "git": "tracked",
    "files": {
     "text": 3,
     "docs": 0,
@@ -645,15 +668,15 @@
    "path": "tools",
    "type": "folder",
    "kind": "tool",
-   "git": "untracked",
+   "git": "tracked",
    "files": {
-    "text": 8,
+    "text": 10,
     "docs": 0,
     "media": 0,
     "other": 0
    },
    "formats": [
-    ".py 8"
+    ".py 10"
    ],
    "status": "unknown",
    "reader": "Read",

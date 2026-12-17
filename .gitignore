@@ -57,3 +57,8 @@ References/
 .pb/
 .pii-store/
 __pycache__/
+plans/Decisions/private/
+
+# Board tickets and the generated board are local only (repo is public); Linear is the shared record.
+plans/board/tickets/*.md
+plans/board/BOARD.md
