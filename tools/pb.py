@@ -1,6 +1,6 @@
 """project-brain: agent-neutral installer and session runner. Standard library only.
 
-    python pb.py init   [--target DIR] [--name N] [--unit WORD] [--modules wiki,agents,decisions,selfimprove,council,gates,pii]
+    python pb.py init   [--target DIR] [--name N] [--unit WORD] [--modules wiki,agents,decisions,selfimprove,council,gates,pii,evals,board]
                         [--agents hermes,antigravity] [--adapters claude,gemini,cursor,copilot] [--append-agents-md]
                         [--analysis-models claude] [--dry-run] [--yes]
     python pb.py audit  [--target DIR ...] [--scan-root DIR] [--deep] [--no-fetch] [--json]   read-only gap report per project
@@ -28,7 +28,7 @@ for _d in (HERE, HERE / "tools"):  # a project copy sits beside its tools; the p
         sys.path.insert(0, str(_d))
 import pbconfig  # noqa: E402
 TEMPLATES = HERE / "templates"
-MODULES = ("wiki", "agents", "decisions", "selfimprove", "council", "gates", "pii", "map", "claims", "reader")
+MODULES = ("wiki", "agents", "decisions", "selfimprove", "council", "gates", "pii", "map", "claims", "reader", "evals", "board")
 DEFAULT_MODULES = ("wiki", "agents", "decisions", "selfimprove")  # council and gates are optional: council sends text to outside vendors; gates blocks commands until the user approves; claims is for projects whose agents are equal peers (init adds it for --agent-model equal; it also checks briefs in a hierarchical project); pii needs the `cryptography` package and Windows; map writes a generated folder map into plans/map/ and adds a SessionStart check
 ADAPTERS = ("claude", "gemini", "cursor", "copilot")
 TOOLS_BY_MODULE = {
@@ -36,12 +36,14 @@ TOOLS_BY_MODULE = {
     "agents": ["agent_status.py", "coverage_check.py", "read_ledger.py", "harness_reads.py"],
     "decisions": ["decisions.py"],
     "selfimprove": ["auto_commit_ingest.sh"],
-    "council": ["council.py"],
+    "council": ["council.py", "judge_calibration.py", "council_verify_decision.py", "decision_client.py"],
     "gates": ["gate.py"],
     "pii": ["pii_broker.py", "pii_mcp.py"],
     "map": ["build_folder_map.py"],
     "claims": ["claims.py"],
     "reader": ["read_file.py"],
+    "evals": ["eval_harness.py", "eval_stub_agent.py"],
+    "board": ["board.py"],
 }
 GITIGNORE_MARK = "# project-brain"
 def gitignore_block(cfg):
@@ -84,7 +86,7 @@ def agents_sections(v, modules, agent_model="hierarchical"):
     """AGENTS.md sections in order: [(name, text)], each opened by a marker comment so a later audit
     or append can tell which module's rules are already present."""
     order = {"wiki": "10-wiki.md", "agents": "20-agents.md", "decisions": "30-decisions.md", "selfimprove": "40-selfimprove.md", "council": "50-council.md", "gates": "60-gates.md", "pii": "70-pii.md", "map": "80-map.md",
-             "claims": "90-claims-%s.md" % agent_model, "reader": "95-reader.md"}
+             "claims": "90-claims-%s.md" % agent_model, "reader": "95-reader.md", "evals": "98-evals.md", "board": "96-board.md"}
     if agent_model == "equal":
         order["agents"] = "20-agents-equal.md"
     secs = [("base", read_tmpl(TEMPLATES / "AGENTS.d" / "00-base.md"))]
@@ -264,7 +266,8 @@ def cmd_start(args):
     root = project_root()
     outs = [run_py(root, "decisions.py", "digest"), run_py(root, "agent_status.py"),
             run_py(root, "build_folder_map.py", "--hook", timeout=MAP_HOOK_TIMEOUT),
-            run_py(root, "claims.py", "hook", timeout=10)]  # live and expired claims (equal agents) or brief overlaps (hierarchical); silent unless the claims module is installed and there is something to say  # silent unless the map module is installed and the map is stale; short timeout so it cannot hold up the other lines
+            run_py(root, "claims.py", "hook", timeout=10),
+            run_py(root, "board.py", "hook", timeout=10)]  # live and expired claims (equal agents) or brief overlaps (hierarchical); silent unless the claims module is installed and there is something to say  # silent unless the map module is installed and the map is stale; short timeout so it cannot hold up the other lines
     lines = [l for l in hook_texts(outs) if l]
     if args.hook:
         if lines:
@@ -362,6 +365,43 @@ def cmd_doctor(args):
             check(False, "map module: plans/map/map-config.json is valid JSON")
         if not has("plans/map/folder-map.json"):
             print("note  map module: no map yet; run `python tools/build_folder_map.py`")
+    if "board" in installed:
+        check(has("tools/board.py") and has("tools/claims.py"), "board module: tools/board.py and tools/claims.py")
+        cfg_ok, cfg_msg, bcfg = False, "", {}
+        if has("tools/board.py"):
+            try:  # a separate process: doctor never runs the project's board.py inside its own
+                r = subprocess.run([sys.executable, "-B", str(target / "tools" / "board.py"), "--root", str(target), "check-config"],
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+                                   env=dict(os.environ, PYTHONUTF8="1"))
+                if r.returncode == 0:
+                    bcfg = json.loads(r.stdout.strip().splitlines()[-1])
+                    cfg_ok = True
+                else:
+                    cfg_msg = " (" + (r.stderr.strip() or r.stdout.strip())[:160] + ")"
+            except (OSError, ValueError, subprocess.SubprocessError, IndexError) as exc:
+                cfg_msg = f" ({exc})"
+        check(cfg_ok, "board module: plans/board/board.json is valid" + cfg_msg)
+        if cfg_ok:
+            if cfg.get("agent_model") != "equal" and len(bcfg["co_equal"]) > 1:
+                print("warn  board module: board.json lists several co-equal agents but agent_model is not 'equal' (claims.py then treats claims as advisory notes)")
+            if cfg.get("agent_model") == "equal" and len(bcfg["co_equal"]) < 2:
+                print("warn  board module: agent_model is 'equal' but board.json lists one co-equal agent")
+            if bcfg["linear_enabled"]:
+                if bcfg.get("linear_mode") == "source":
+                    print("note  board module: Linear is ON in source mode; Linear owns priority and due date, the board writes back only a comment and Done on finished tickets (cloud vendor, after the user's yes)")
+                else:
+                    print("note  board module: the Linear mirror is ON; ticket titles and goals can go to Linear (cloud vendor) when a session applies a plan")
+            if not (target / "tools" / "sealed_paths.py").is_file():
+                print("note  board module: tools/sealed_paths.py is not installed; lint uses its built-in sealed-name list")
+    if "evals" in installed:
+        check(has("tools/eval_harness.py") and has("tools/eval_stub_agent.py"), "evals module: tools/eval_harness.py and tools/eval_stub_agent.py")
+        cases_ok = False
+        try:
+            json.loads((target / "plans/evals/cases.json").read_text(encoding="utf-8"))
+            cases_ok = True
+        except (OSError, ValueError):
+            pass
+        check(cases_ok, "evals module: plans/evals/cases.json exists and is valid JSON")
     if "reader" in installed:
         check(has("tools/read_file.py"), "reader module: tools/read_file.py")
         try:
@@ -508,6 +548,8 @@ def audit_one(root, deep=False, fetch=True):
                 ("plans/map/descriptions.json", has("plans/map/descriptions.json")),
                 ("plans/map/map-config.json", has("plans/map/map-config.json"))],
         "reader": [("tools/read_file.py", has("tools/read_file.py"))],
+        "board": [("tools/board.py", has("tools/board.py")), ("plans/board/board.json", has("plans/board/board.json"))],
+        "evals": [("tools/eval_harness.py", has("tools/eval_harness.py")), ("plans/evals/cases.json", has("plans/evals/cases.json"))],
         "claims": [("tools/claims.py", has("tools/claims.py"))]
                   + ([("plans/agents/ACTIVE.md", has("plans/agents/ACTIVE.md"))] if cfg["agent_model"] == "equal" else []),
     }
@@ -731,6 +773,8 @@ def cmd_init(args):
             return 2
     if agents and "agents" not in modules:
         modules.append("agents")
+    if "board" in modules and "claims" not in modules:
+        modules.append("claims")  # board.py takes a ticket through the claims lock and imports claims.py
     if "selfimprove" in modules and "decisions" not in modules:
         print("note: selfimprove uses the decision scanner; adding the decisions module", file=sys.stderr)
         modules.append("decisions")
@@ -793,7 +837,7 @@ def main(argv=None):
     pi.add_argument("--target")
     pi.add_argument("--name")
     pi.add_argument("--unit", default="workstream", help="word for one unit of work: sprint, milestone, workstream")
-    pi.add_argument("--modules", help="comma list; default: " + ",".join(DEFAULT_MODULES) + "; optional: council, gates, pii, map, claims, reader")
+    pi.add_argument("--modules", help="comma list; default: " + ",".join(DEFAULT_MODULES) + "; optional: council, gates, pii, map, claims, reader, evals, board")
     pi.add_argument("--agents", help="lane agents, e.g. hermes,antigravity,codex")
     pi.add_argument("--adapters", help="comma list from: " + ",".join(ADAPTERS) + " (default claude,gemini)")
     pi.add_argument("--analysis-models", default="claude", help="model-name prefixes allowed to write analysis")
