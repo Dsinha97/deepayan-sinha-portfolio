@@ -107,7 +107,18 @@ function toUpdate(date: string, what: string): FplUpdate {
 }
 
 export function parseTimeline(markdown: string): FplUpdate[] {
-  const rows = [...markdown.matchAll(/^\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*(.+?)\s*\|.*\|\s*$/gm)];
+  /*
+   * A row is `| date | what | … |`. Only the first two cells matter, so a row with
+   * just those two parses too (the 2026-11-20 row was silently dropped when this
+   * demanded three). The date cell may carry a suffix — `2026-08-19/20`,
+   * `2026-08-21 (evening)` — and the ISO date at its start is the one used.
+   */
+  const rows = [...markdown.matchAll(/^\|\s*(\d{4}-\d{2}-\d{2})[^|]*\|\s*(.+?)\s*(?:\|.*)?$/gm)];
+  // Loud, not silent: a dated line the pattern cannot read is a missing update.
+  const dated = markdown.split('\n').filter((line) => /^\|\s*\d{4}-\d{2}-\d{2}/.test(line)).length;
+  if (rows.length < dated) {
+    console.warn(`[fpl-updates] ${dated - rows.length} dated timeline line(s) could not be parsed and were skipped`);
+  }
   return rows
     .map(([, date, what], index) => ({ index, update: toUpdate(date, what) }))
     .filter(({ update }) => update.title.length > 0)
