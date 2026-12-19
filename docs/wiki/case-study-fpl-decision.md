@@ -14,7 +14,7 @@ related:
   - content-guardrails.md
   - design-system.md
   - site-architecture.md
-updated: 2026-09-27
+updated: 2026-12-17
 ---
 
 # Case Study — FPL Decision
@@ -49,6 +49,15 @@ reduced to a title and one sentence, with tracker ids scrubbed. It falls back to
 `src/data/fpl-updates.snapshot.json` when offline (refresh it with
 `SYNC_FPL_SNAPSHOT=1 npm run build`), and the panel says "Snapshot" instead of "Synced" when it
 does. Build-time only, so the CSP is unchanged.
+
+**Row shape the parser accepts (2026-12-17).** A timeline row needs only a leading ISO date
+cell and one text cell; further cells are ignored and a date suffix (`2026-08-19/20`,
+`2026-08-21 (evening)`) is tolerated. The parser used to demand three cells, so fpl-app's
+two-cell 2026-11-20 row was dropped without a sound and the panel sat on 9 Nov for weeks while
+every deploy reported a successful sync. The cause was easy to miss because the fetch worked and
+the page was fresh in every other respect. `parseTimeline` now logs a build warning
+(`[fpl-updates] N dated timeline line(s) could not be parsed`) whenever a dated line fails to
+match, so the next dropped row shows in the build log instead of on a stale page.
 
 **What makes it rebuild (2026-09-26).** Build-time sync means the panel is only as fresh as the
 portfolio's last deploy. That went wrong once: fpl-app's 09-26 ingest landed six minutes after
