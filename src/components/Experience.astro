@@ -39,12 +39,16 @@ import fortMonroe from '../assets/logos/fort-monroe.png';
 const roles = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const workSlugs = new Set((await getCollection('work')).map((entry) => entry.id));
 
-/* Keyed by the role's id in roles.yaml. `plate` is a static class string. */
+/* Keyed by the role's id in roles.yaml. `plate` is a static class string. It also
+ * carries the tile's edge: a plate is the same in both themes, so its border is a
+ * low-alpha edge of the plate's own foreground (black on the light plate, white on
+ * the navy one), not the theme's `border` token, which turns into a heavy dark
+ * outline on a light plate in the dark theme. */
 const LOGOS: Record<string, { src: ImageMetadata; plate: string; pad: string }> = {
-	'wm-teaching-assistant': { src: wmBusiness, plate: 'bg-mark-plate', pad: 'p-2.5' },
-	'fort-monroe': { src: fortMonroe, plate: 'bg-[#06253a]', pad: 'p-1' },
-	'wm-it-internship': { src: wmFull, plate: 'bg-mark-plate', pad: 'p-2' },
-	wipro: { src: wipro, plate: 'bg-mark-plate', pad: 'p-2.5' },
+	'wm-teaching-assistant': { src: wmBusiness, plate: 'bg-mark-plate border-black/10', pad: 'p-2.5' },
+	'fort-monroe': { src: fortMonroe, plate: 'bg-[#06253a] border-white/15', pad: 'p-1' },
+	'wm-it-internship': { src: wmFull, plate: 'bg-mark-plate border-black/10', pad: 'p-2' },
+	wipro: { src: wipro, plate: 'bg-mark-plate border-black/10', pad: 'p-2.5' },
 };
 ---
 
@@ -65,7 +69,7 @@ const LOGOS: Record<string, { src: ImageMetadata; plate: string; pad: string }> 
 					>
 						<span class="flex w-full items-center justify-between gap-4">
 							{logo && (
-								<span class:list={['flex h-16 w-24 items-center justify-center overflow-hidden rounded-card border border-border', logo.plate, logo.pad]}>
+								<span class:list={['flex h-16 w-24 items-center justify-center overflow-hidden rounded-card border', logo.plate, logo.pad]}>
 									<Image src={logo.src} alt="" height={56} densities={[1, 2, 3]} format="png" class="max-h-full w-auto max-w-full object-contain" />
 								</span>
 							)}
@@ -88,7 +92,7 @@ const LOGOS: Record<string, { src: ImageMetadata; plate: string; pad: string }> 
 						<Fragment slot="header">
 							<div class="flex items-center gap-4">
 								{logo && (
-									<span class:list={['hidden h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-card border border-border sm:flex', logo.plate, logo.pad]}>
+									<span class:list={['hidden h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-card border sm:flex', logo.plate, logo.pad]}>
 										<Image src={logo.src} alt="" height={48} densities={[1, 2, 3]} format="png" class="max-h-full w-auto max-w-full object-contain" />
 									</span>
 								)}
