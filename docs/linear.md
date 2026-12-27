@@ -108,7 +108,7 @@ gate rather than copying it into a second place where it can rot.
 | Research section, two Apart sprint case studies, Recognition tile retired | DSI-222 | M6 | [research-sprints.md](wiki/research-sprints.md), [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
 | Research case study: Phantom Witnesses (AI x Epistemics Sprint) | DSI-223 | M6 | [research-sprints.md](wiki/research-sprints.md), [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
 | Aha! AI Builder Day certificate (honorable mention) and the Competitions rule | DSI-224 | M6 | [education-and-credentials.md](wiki/education-and-credentials.md), [content-guardrails.md](wiki/content-guardrails.md#competitions) |
-| Quiet Suppression: sprint result line decided (closed in Linear 2026-11-21; outcome not recorded on the issue) | DSI-225 | M6 | [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
+| Quiet Suppression: sprint result line held, not published for now (owner decision 2026-11-20, recorded on the issue; closed 2026-11-21) | DSI-225 | M6 | [content-guardrails.md](wiki/content-guardrails.md#co-authored-research) |
 
 **M1 closed 2026-09-11.** Astro/Tailwind scaffold, tokens, Workers deploy with push-to-deploy on
 `main`, apex domain with `www` redirect and HSTS, and `contact@` email routing are all live.
